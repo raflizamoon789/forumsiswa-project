@@ -73,8 +73,9 @@ class AuthTest extends TestCase
             'password_confirmation' => 'password123',
         ]);
 
-        $response->assertRedirect('/communities');
-        $this->assertAuthenticated();
+        $response->assertRedirect(route('login'));
+        $response->assertSessionHas('success');
+        $this->assertGuest();
 
         $user = User::where('nis', '12209099')->first();
         $this->assertNotNull($user);

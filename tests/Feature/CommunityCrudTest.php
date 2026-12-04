@@ -89,16 +89,16 @@ class CommunityCrudTest extends TestCase
             'icon' => '🎸',
         ]);
 
-        $this->actingAs($student)->get('/admin/communities/create')->assertStatus(403);
-        $this->actingAs($student)->post('/admin/communities', ['name' => 'Baru'])->assertStatus(403);
-        $this->actingAs($student)->get("/admin/communities/{$community->id}/edit")->assertStatus(403);
-        $this->actingAs($student)->put("/admin/communities/{$community->id}", ['name' => 'Edit'])->assertStatus(403);
-        $this->actingAs($student)->delete("/admin/communities/{$community->id}")->assertStatus(403);
+        $this->actingAs($student)->get('/admin/communities/create')->assertRedirect(route('posts.index'))->assertSessionHas('error');
+        $this->actingAs($student)->post('/admin/communities', ['name' => 'Baru'])->assertRedirect(route('posts.index'))->assertSessionHas('error');
+        $this->actingAs($student)->get("/admin/communities/{$community->id}/edit")->assertRedirect(route('posts.index'))->assertSessionHas('error');
+        $this->actingAs($student)->put("/admin/communities/{$community->id}", ['name' => 'Edit'])->assertRedirect(route('posts.index'))->assertSessionHas('error');
+        $this->actingAs($student)->delete("/admin/communities/{$community->id}")->assertRedirect(route('posts.index'))->assertSessionHas('error');
     }
 
     public function test_admin_can_perform_full_crud_on_community(): void
     {
-        $admin = User::create([
+        $admin = User::forceCreate([
             'name' => 'Admin Sekolah',
             'role' => 'admin',
             'username' => 'admin_test',

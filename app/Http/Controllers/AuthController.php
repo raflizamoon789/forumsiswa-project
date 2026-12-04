@@ -2,11 +2,16 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Community;
 use App\Models\User;
+use App\Support\UserRules;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\Rules\Password;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 {
@@ -14,89 +19,95 @@ class AuthController extends Controller
     public function showLogin()
     {
         if (Auth::check()) {
-            return redirect()->route('posts.index');
+            return redirect()->route(Auth::user()->homeRoute());
         }
         return view('auth.login');
     }
 
-    // Proses login siswa / moderator / admin
+    // Proses login siswa / moderator / admin dengan multi-identifier & rate limiter
     public function login(Request $request)
     {
-        $credentials = $request->validate([
-            'login' => 'required|string',
-            'password' => 'required|string',
-        ], [
-            'login.required' => 'Username atau NIS wajib diisi.',
-            'password.required' => 'Password wajib diisi.',
+        $data = $request->validate([
+            'login'    => ['required', 'string', 'max:100'],
+            'password' => ['required', 'string'],
         ]);
 
-        $loginInput = trim($credentials['login']);
-        $password = $credentials['password'];
-        $remember = $request->boolean('remember');
+        $login = trim($data['login']);
+        $key   = Str::transliterate(Str::lower($login) . '|' . $request->ip());
 
-        // Cari pengguna berdasarkan NIS, username, atau email
-        $user = User::where('nis', $loginInput)
-            ->orWhere('username', $loginInput)
-            ->orWhere('email', $loginInput)
-            ->first();
-
-        if ($user && Hash::check($password, $user->password)) {
-            Auth::login($user, $remember);
-            $request->session()->regenerate();
-
-            return redirect()->intended(route('posts.index'))
-                ->with('success', 'Selamat datang kembali, ' . ($user->name ?? $user->username) . '!');
+        if (RateLimiter::tooManyAttempts($key, 5)) {
+            $seconds = RateLimiter::availableIn($key);
+            throw ValidationException::withMessages([
+                'login' => "Terlalu banyak percobaan. Coba lagi dalam {$seconds} detik.",
+            ]);
         }
 
-        return back()
-            ->withInput($request->only('login', 'remember'))
-            ->withErrors([
-                'login' => 'Username atau password salah, silakan coba lagi.',
+        // Deteksi jenis identifier: email -> nis -> username
+        $field = match (true) {
+            filter_var($login, FILTER_VALIDATE_EMAIL) !== false => 'email',
+            User::where('nis', $login)->exists()               => 'nis',
+            default                                            => 'username',
+        };
+
+        if (! Auth::attempt([$field => $login, 'password' => $data['password']])) {
+            RateLimiter::hit($key, 60);
+            throw ValidationException::withMessages([
+                'login' => 'NIS/username/email atau password salah.',
             ]);
+        }
+
+        RateLimiter::clear($key);
+        $request->session()->regenerate();
+
+        return redirect()->intended(route($request->user()->homeRoute()));
     }
 
     // Menampilkan halaman registrasi siswa
     public function showRegister()
     {
         if (Auth::check()) {
-            return redirect()->route('posts.index');
+            return redirect()->route(Auth::user()->homeRoute());
         }
-        return view('auth.register');
+
+        $communities = Community::orderBy('name')->get(['id', 'name', 'icon']);
+        return view('auth.register', compact('communities'));
     }
 
-    // Proses pendaftaran akun siswa baru
+    // Proses pendaftaran akun siswa baru dalam database transaction
     public function register(Request $request)
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:100',
-            'nis' => 'required|string|max:20|unique:users,nis',
-            'email' => 'required|string|email|max:255|unique:users,email',
-            'username' => 'required|string|max:20|alpha_dash|unique:users,username',
-            'password' => ['required', Password::min(8)],
-            'password_confirmation' => 'required|same:password',
-        ], [
-            'nis.unique' => 'NIS ini sudah terdaftar, silakan login',
-            'email.unique' => 'Email ini sudah terdaftar, silakan gunakan email lain atau login',
-            'username.unique' => 'Username ini sudah digunakan, silakan pilih username lain',
-            'username.alpha_dash' => 'Username hanya boleh terdiri dari huruf, angka, strip, dan garis bawah',
-            'password.min' => 'Password minimal 8 karakter',
-            'password_confirmation.same' => 'Konfirmasi password tidak cocok dengan password yang dimasukkan',
+        $data = $request->validate([
+            'name'          => UserRules::name(),
+            'nis'           => UserRules::nis(),
+            'username'      => UserRules::username(),
+            'email'         => UserRules::email(),
+            'password'      => array_merge(UserRules::password(true), ['confirmed']),
+            'communities'   => ['sometimes', 'array', 'max:5'],
+            'communities.*' => ['integer', 'exists:communities,id'],
         ]);
 
-        $user = User::create([
-            'name' => $validated['name'],
-            'nis' => $validated['nis'],
-            'email' => strtolower($validated['email']),
-            'username' => strtolower($validated['username']),
-            'password' => Hash::make($validated['password']),
-            'role' => 'siswa', // Default registrasi siswa
-        ]);
+        // users + community_user: keduanya berhasil atau keduanya dibatalkan
+        DB::transaction(function () use ($data) {
+            $user = (new User)->forceFill([
+                'name'     => $data['name'],
+                'nis'      => $data['nis'],
+                'username' => strtolower($data['username']),
+                'email'    => strtolower($data['email']),
+                'password' => Hash::make($data['password']),
+                'role'     => 'siswa',      // role selalu siswa, tidak pernah dari request
+            ]);
+            $user->save();
 
-        Auth::login($user);
-        $request->session()->regenerate();
+            $ids = array_unique($data['communities'] ?? []);
+            if ($ids) {
+                $user->communities()->attach(
+                    collect($ids)->mapWithKeys(fn ($id) => [$id => ['created_at' => now()]])->all()
+                );
+            }
+        });
 
-        return redirect()->route('communities.index')
-            ->with('success', 'Akun berhasil dibuat! Selamat datang di ForumSiswa.');
+        return redirect()->route('login')
+            ->with('success', 'Akun berhasil didaftarkan, silakan login.');
     }
 
     // Logout
@@ -106,6 +117,6 @@ class AuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('home')->with('success', 'Anda telah berhasil keluar.');
+        return redirect()->route('home');
     }
 }

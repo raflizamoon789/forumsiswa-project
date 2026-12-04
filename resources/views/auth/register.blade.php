@@ -1,14 +1,8 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-  <meta charset="utf-8"/>
-  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-  <title>Daftar Akun — ForumSiswa SMK Wikrama Bogor</title>
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
-  <link href="https://fonts.googleapis.com" rel="preconnect"/>
-  <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+@extends('layouts.guest')
+
+@section('title', 'Daftar Akun — ForumSiswa SMK Wikrama Bogor')
+
+@push('head')
   <style>
     @layer base { 
       html, body { margin: 0; padding: 0; } 
@@ -16,7 +10,6 @@
     } 
     ::-webkit-scrollbar { display: none; }
   </style>
-  <script src="https://cdn.tailwindcss.com"></script>
   <script id="tailwind-config">
     tailwind.config = { 
       darkMode: "class", 
@@ -64,7 +57,7 @@
             "on-tertiary-container": "#ff8b80", 
             "on-secondary-container": "#684000", 
             "surface-container-lowest": "#ffffff", 
-            "surface-dim": "cbdbf5", 
+            "surface-dim": "#cbdbf5", 
             "primary": "#00236f", 
             "secondary-fixed-dim": "#ffb95f", 
             "on-surface": "#0b1c30", 
@@ -115,9 +108,10 @@
       } 
     };
   </script>
-</head>
-<body class="bg-background font-body-md text-body-md text-on-surface antialiased">
-  <main class="w-full min-h-screen grid grid-cols-1 lg:grid-cols-2">
+@endpush
+
+@section('content')
+  <main class="w-full min-h-screen grid grid-cols-1 lg:grid-cols-2 bg-background font-body-md text-body-md text-on-surface">
 
     <!-- Left Branded Panel (Desktop >= 1024px) -->
     <aside class="hidden lg:flex flex-col justify-between bg-primary-container p-margin-desktop text-on-primary select-none">
@@ -357,6 +351,32 @@
                 </div>
               </div>
 
+              <!-- Field: Komunitas Minat (Opsional, Maksimal 5) -->
+              @if(isset($communities) && $communities->isNotEmpty())
+                <div class="flex flex-col gap-space-xs">
+                  <label class="font-label-md text-label-md text-on-surface font-medium">
+                    Pilih Komunitas Minat <span class="text-xs text-outline font-normal">(opsional, maks. 5)</span>
+                  </label>
+                  <div class="grid grid-cols-2 gap-2 max-h-40 overflow-y-auto p-2 rounded-lg border border-outline-variant/50 bg-surface-container-lowest">
+                    @foreach($communities as $community)
+                      <label class="flex items-center gap-2 text-xs text-on-surface cursor-pointer p-1 rounded hover:bg-surface-container-low">
+                        <input
+                          type="checkbox"
+                          name="communities[]"
+                          value="{{ $community->id }}"
+                          @checked(in_array($community->id, old('communities', [])))
+                          class="w-4 h-4 rounded text-primary-container accent-primary-container"
+                        />
+                        <span class="truncate">{{ $community->icon ?: '💬' }} {{ $community->name }}</span>
+                      </label>
+                    @endforeach
+                  </div>
+                  @error('communities')
+                    <p class="font-helper-text text-helper-text text-error">{{ $message }}</p>
+                  @enderror
+                </div>
+              @endif
+
               <!-- CTA Button -->
               <div class="pt-space-xs">
                 <button 
@@ -387,5 +407,4 @@
     </section>
 
   </main>
-</body>
-</html>
+@endsection

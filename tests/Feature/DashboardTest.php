@@ -108,8 +108,17 @@ class DashboardTest extends TestCase
             'icon' => '🎸',
         ]);
 
+        $author = User::create([
+            'name' => 'Author Siswa',
+            'role' => 'siswa',
+            'username' => 'author_post',
+            'email' => 'author@example.com',
+            'password' => bcrypt('password'),
+            'nis' => '12345689',
+        ]);
+
         $post = Post::create([
-            'user_id' => $student->id,
+            'user_id' => $author->id,
             'community_id' => $community->id,
             'content' => 'Spam content test',
         ]);
@@ -143,6 +152,8 @@ class DashboardTest extends TestCase
             'description' => 'Info jajanan kantin',
             'icon' => '🍜',
         ]);
+
+        $student->communities()->attach($community->id);
 
         $response = $this->actingAs($student)->post("/communities/{$community->id}/posts", [
             'content' => 'Rekomendasi mie ayam kantin Bu Siti enak banget!',

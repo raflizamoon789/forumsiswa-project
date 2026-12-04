@@ -1,80 +1,9 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-  <meta charset="utf-8"/>
-  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-  <title>Jelajahi Komunitas - ForumSiswa</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com" rel="preconnect"/>
-  <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-          },
-          colors: {
-            brand: {
-              navy: '#1E3A8A',
-              navyDark: '#172554',
-              navyLight: '#EFF6FF',
-              yellow: '#F59E0B',
-              yellowHover: '#D97706',
-            }
-          }
-        }
-      }
-    }
-  </script>
-  <style>
-    body { font-family: 'Inter', sans-serif; }
-  </style>
-</head>
-<body class="bg-gray-50 text-gray-800 antialiased min-h-screen flex flex-col">
+@extends('layouts.app')
 
-  <!-- Flash Toast Notifications -->
-  @if(session('success'))
-    <div id="flash-toast" class="fixed bottom-5 right-5 z-50 flex items-center gap-3 bg-emerald-600 text-white px-4 py-3 rounded-lg shadow-lg">
-      <span class="material-symbols-outlined text-xl">check_circle</span>
-      <span class="text-sm font-medium">{{ session('success') }}</span>
-      <button onclick="document.getElementById('flash-toast').remove()" class="text-emerald-200 hover:text-white text-base ml-2">&times;</button>
-    </div>
-  @endif
+@section('title', 'Jelajahi Komunitas - ForumSiswa')
 
-  <!-- Top Navbar -->
-  <header class="sticky top-0 z-40 bg-white border-b border-gray-200 shadow-sm">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-      <div class="flex items-center gap-8">
-        <a class="flex items-center gap-2.5 group" href="{{ route('posts.index') }}">
-          <div class="w-9 h-9 rounded-lg bg-brand-navy flex items-center justify-center text-white shadow-sm group-hover:bg-brand-navyDark transition">
-            <svg class="w-5 h-5 text-amber-400" fill="currentColor" viewBox="0 0 24 24">
-              <path d="M12 2L1 7l11 5 9-4.09V17h2V7L12 2zM3.45 8.15L12 12.04l8.55-3.89L12 4.15 3.45 8.15zM5 11.23v4.61c0 2.84 3.13 5.16 7 5.16s7-2.32 7-5.16v-4.61l-7 3.18-7-3.18z"></path>
-            </svg>
-          </div>
-          <span class="text-xl font-bold text-brand-navy tracking-tight">ForumSiswa</span>
-        </a>
-      </div>
-
-      <div class="flex items-center gap-4">
-        @if(auth()->user()->isAdmin())
-          <a href="{{ route('communities.create') }}" class="inline-flex items-center gap-1.5 bg-yellow-500 hover:bg-yellow-600 text-brand-navy font-semibold text-sm px-4 py-2 rounded-md shadow-sm transition active:scale-[0.98]">
-            <span class="material-symbols-outlined text-lg">add</span>
-            <span>+ Tambah Komunitas (Admin)</span>
-          </a>
-        @endif
-
-        <a href="{{ route('posts.index') }}" class="text-sm font-semibold text-brand-navy hover:underline">
-          Kembali ke Dashboard →
-        </a>
-      </div>
-    </div>
-  </header>
-
-  <!-- Main Content Container -->
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full flex-1">
+@section('content')
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
     
     <!-- Page Header Banner -->
     <div class="bg-gradient-to-r from-blue-900 to-indigo-900 rounded-2xl p-8 text-white mb-8 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6">
@@ -99,11 +28,33 @@
       @endif
     </div>
 
+    <!-- Filter & Sort Bar -->
+    <form method="GET" action="{{ route('communities.index') }}" class="bg-white rounded-xl border border-gray-200 p-4 shadow-sm mb-6 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+      <input type="text" name="q" value="{{ request('q') }}" placeholder="Cari nama komunitas..."
+             class="flex-1 text-sm bg-gray-50 border border-gray-300 rounded-lg px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-brand-navy focus:bg-white transition">
+
+      <select name="sort" class="text-sm bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-navy">
+        <option value="name" @selected(($sortKey ?? 'name') === 'name')>Urutkan: Nama</option>
+        <option value="members" @selected(($sortKey ?? '') === 'members')>Urutkan: Jumlah Anggota</option>
+        <option value="posts" @selected(($sortKey ?? '') === 'posts')>Urutkan: Jumlah Diskusi</option>
+        <option value="newest" @selected(($sortKey ?? '') === 'newest')>Urutkan: Terbaru</option>
+      </select>
+
+      <select name="dir" class="text-sm bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-navy">
+        <option value="asc" @selected(($dir ?? 'asc') === 'asc')>Naik (A-Z / Terkecil)</option>
+        <option value="desc" @selected(($dir ?? '') === 'desc')>Turun (Z-A / Terbanyak)</option>
+      </select>
+
+      <button type="submit" class="bg-brand-navy hover:bg-brand-navyDark text-white text-sm font-semibold px-4 py-2 rounded-lg transition">
+        Terapkan
+      </button>
+    </form>
+
     <!-- Community Grid Cards -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
       @foreach($communities as $comm)
         @php
-          $isMember = auth()->user()->communities()->where('communities.id', $comm->id)->exists();
+          $isMember = (bool) ($comm->joined ?? false);
         @endphp
         <div class="bg-white rounded-xl border border-gray-200 shadow-sm hover:shadow-md hover:border-gray-300 transition p-6 flex flex-col justify-between">
           <div>
@@ -175,6 +126,11 @@
       @endforeach
     </div>
 
-  </main>
-</body>
-</html>
+    @if($communities->hasPages())
+      <div class="mt-6">
+        {{ $communities->links() }}
+      </div>
+    @endif
+
+  </div>
+@endsection

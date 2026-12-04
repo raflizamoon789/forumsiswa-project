@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Post;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
 
 class LikeController extends Controller
@@ -17,7 +18,11 @@ class LikeController extends Controller
             $existing->delete();
             $liked = false;
         } else {
-            $post->likes()->create(['user_id' => $user->id]);
+            try {
+                $post->likes()->create(['user_id' => $user->id]);
+            } catch (UniqueConstraintViolationException $e) {
+                // Permintaan bersamaan: anggap sudah di-like tanpa error 500
+            }
             $liked = true;
         }
 

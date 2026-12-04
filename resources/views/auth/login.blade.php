@@ -1,14 +1,8 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-  <meta charset="utf-8"/>
-  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-  <title>Masuk — ForumSiswa SMK Wikrama Bogor</title>
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
-  <link href="https://fonts.googleapis.com" rel="preconnect"/>
-  <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+@extends('layouts.guest')
+
+@section('title', 'Masuk — ForumSiswa SMK Wikrama Bogor')
+
+@push('head')
   <style>
     @layer base { 
       html, body { margin: 0; padding: 0; } 
@@ -16,7 +10,6 @@
     } 
     ::-webkit-scrollbar { display: none; }
   </style>
-  <script src="https://cdn.tailwindcss.com"></script>
   <script id="tailwind-config">
     tailwind.config = { 
       darkMode: "class", 
@@ -64,7 +57,7 @@
             "on-tertiary-container": "#ff8b80", 
             "on-secondary-container": "#684000", 
             "surface-container-lowest": "#ffffff", 
-            "surface-dim": "cbdbf5", 
+            "surface-dim": "#cbdbf5", 
             "primary": "#00236f", 
             "secondary-fixed-dim": "#ffb95f", 
             "on-surface": "#0b1c30", 
@@ -115,9 +108,10 @@
       } 
     };
   </script>
-</head>
-<body class="bg-background font-body-md text-body-md text-on-surface antialiased">
-  <main class="w-full min-h-screen grid grid-cols-1 lg:grid-cols-2">
+@endpush
+
+@section('content')
+  <main class="w-full min-h-screen grid grid-cols-1 lg:grid-cols-2 bg-background font-body-md text-body-md text-on-surface">
     
     <!-- Left Branded Panel (Desktop >= 1024px) -->
     <aside class="hidden lg:flex flex-col justify-between bg-primary-container p-margin-desktop text-on-primary select-none">
@@ -233,17 +227,17 @@
             <form class="space-y-space-md" method="POST" action="{{ route('login') }}">
               @csrf
 
-              <!-- Field 1: Username / NIS -->
+              <!-- Field 1: Username / NIS / Email -->
               <div class="flex flex-col gap-space-xs">
-                <label class="font-label-md text-label-md text-on-surface-variant font-medium" for="nis_input">
-                  Username / NIS
+                <label class="font-label-md text-label-md text-on-surface-variant font-medium" for="login">
+                  NIS / Username / Email
                 </label>
                 <div class="relative flex items-center">
                   <input 
                     class="w-full h-12 px-space-md rounded-lg bg-surface-container-lowest text-on-surface font-body-md text-body-md placeholder:text-outline focus:outline-none transition-shadow shadow-sm border border-outline-variant/50 focus:border-secondary-container focus:shadow-[0_0_0_2px_#fea619,0_0_0_4px_rgba(254,166,25,0.25)]" 
-                    id="nis_input" 
+                    id="login" 
                     name="login"
-                    placeholder="Masukkan Username atau NIS" 
+                    placeholder="Masukkan NIS, Username, atau Email" 
                     type="text" 
                     value="{{ old('login') }}"
                     required
@@ -251,6 +245,9 @@
                   />
                   <span class="material-symbols-outlined text-outline absolute right-3 text-[20px] pointer-events-none">badge</span>
                 </div>
+                @error('login')
+                  <p class="text-red-600 font-helper-text text-helper-text mt-1">{{ $message }}</p>
+                @enderror
               </div>
 
               <!-- Field 2: Password with Forgot Link -->
@@ -282,18 +279,6 @@
                     <span class="material-symbols-outlined text-[20px]">visibility</span>
                   </button>
                 </div>
-              </div>
-
-              <!-- Remember Me Checkbox -->
-              <div class="flex items-center justify-between pt-space-xs">
-                <label class="flex items-center gap-space-sm cursor-pointer select-none">
-                  <input 
-                    name="remember" 
-                    class="w-4 h-4 rounded text-primary-container accent-primary-container cursor-pointer focus:outline-none focus:ring-2 focus:ring-secondary-container" 
-                    type="checkbox"
-                  />
-                  <span class="font-label-md text-label-md text-on-surface-variant font-normal">Ingat saya di perangkat ini</span>
-                </label>
               </div>
 
               <!-- Primary CTA: Amber Fill with Navy Bold Typography -->
@@ -347,5 +332,4 @@
     </section>
 
   </main>
-</body>
-</html>
+@endsection

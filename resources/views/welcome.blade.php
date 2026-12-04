@@ -53,7 +53,7 @@
       <div class="flex items-center gap-4 sm:gap-8">
         <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-gray-600">
           <a href="#komunitas" class="hover:text-blue-900 transition-colors">Komunitas</a>
-          <a href="#tentang-panduan" class="hover:text-blue-900 transition-colors">Tentang &amp; Panduan</a>
+          <a href="{{ route('about') }}" class="hover:text-blue-900 transition-colors">Tentang &amp; Panduan</a>
         </nav>
         
         <div class="flex items-center gap-3">
@@ -210,177 +210,38 @@
         </p>
       </div>
 
-      <!-- 7 Community Cards Grid (3 columns on desktop, 1 on mobile) -->
+      <!-- Community Cards Grid (3 columns on desktop, 1 on mobile) -->
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-
-        <!-- Card 1: Film & Series -->
-        <div onclick="promptLogin('Film & Series')" 
-             class="group cursor-pointer bg-white rounded-lg border border-gray-200 p-6 shadow-sm hover:shadow-lg hover:border-yellow-400 transition-all duration-200 flex flex-col justify-between relative overflow-hidden">
-          <div class="absolute top-0 left-0 h-1 w-full bg-transparent group-hover:bg-yellow-500 transition-colors"></div>
-          <div>
-            <div class="flex items-center justify-between mb-4">
-              <span class="text-4xl" role="img" aria-label="Film & Series">🎬</span>
-              <span class="inline-flex items-center text-xs font-medium text-gray-600 bg-gray-100 group-hover:bg-blue-50 group-hover:text-blue-900 px-2.5 py-1 rounded-full transition-colors">
-                👥 142 Anggota
-              </span>
+        @forelse($communities as $community)
+          <div onclick="promptLogin('{{ addslashes($community->name) }}')" 
+               class="group cursor-pointer bg-white rounded-lg border border-gray-200 p-6 shadow-sm hover:shadow-lg hover:border-yellow-400 transition-all duration-200 flex flex-col justify-between relative overflow-hidden">
+            <div class="absolute top-0 left-0 h-1 w-full bg-transparent group-hover:bg-yellow-500 transition-colors"></div>
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <span class="text-4xl" role="img" aria-label="{{ $community->name }}">{{ $community->icon ?: '💬' }}</span>
+                <span class="inline-flex items-center text-xs font-medium text-gray-600 bg-gray-100 group-hover:bg-blue-50 group-hover:text-blue-900 px-2.5 py-1 rounded-full transition-colors">
+                  👥 {{ $community->members_count }} Anggota
+                </span>
+              </div>
+              <h3 class="text-lg font-bold text-gray-900 group-hover:text-blue-900 transition-colors">
+                {{ $community->name }}
+              </h3>
+              <p class="mt-1 text-sm text-gray-500 line-clamp-1">
+                {{ $community->description }}
+              </p>
             </div>
-            <h3 class="text-lg font-bold text-gray-900 group-hover:text-blue-900 transition-colors">
-              Film &amp; Series
-            </h3>
-            <p class="mt-1 text-sm text-gray-500 line-clamp-1">
-              Diskusi film favorit, review bioskop, dan bedah plot twist seru.
-            </p>
-          </div>
-          <div class="mt-5 pt-3 border-t border-gray-100 flex items-center justify-between text-xs text-blue-900 font-medium group-hover:translate-x-1 transition-transform">
-            <span>Masuk untuk bergabung</span>
-            <span>→</span>
-          </div>
-        </div>
-
-        <!-- Card 2: Kuliner -->
-        <div onclick="promptLogin('Kuliner')" 
-             class="group cursor-pointer bg-white rounded-lg border border-gray-200 p-6 shadow-sm hover:shadow-lg hover:border-yellow-400 transition-all duration-200 flex flex-col justify-between relative overflow-hidden">
-          <div class="absolute top-0 left-0 h-1 w-full bg-transparent group-hover:bg-yellow-500 transition-colors"></div>
-          <div>
-            <div class="flex items-center justify-between mb-4">
-              <span class="text-4xl" role="img" aria-label="Kuliner">🍜</span>
-              <span class="inline-flex items-center text-xs font-medium text-gray-600 bg-gray-100 group-hover:bg-blue-50 group-hover:text-blue-900 px-2.5 py-1 rounded-full transition-colors">
-                👥 98 Anggota
-              </span>
+            <div class="mt-5 pt-3 border-t border-gray-100 flex items-center justify-between text-xs text-blue-900 font-medium group-hover:translate-x-1 transition-transform">
+              <span>Masuk untuk bergabung</span>
+              <span>→</span>
             </div>
-            <h3 class="text-lg font-bold text-gray-900 group-hover:text-blue-900 transition-colors">
-              Kuliner
-            </h3>
-            <p class="mt-1 text-sm text-gray-500 line-clamp-1">
-              Rekomendasi jajan kantin, spot kuliner hits sekitar sekolah, dan resep mudah.
-            </p>
           </div>
-          <div class="mt-5 pt-3 border-t border-gray-100 flex items-center justify-between text-xs text-blue-900 font-medium group-hover:translate-x-1 transition-transform">
-            <span>Masuk untuk bergabung</span>
-            <span>→</span>
+        @empty
+          <div class="col-span-full bg-white rounded-lg border border-gray-200 p-10 text-center text-gray-500">
+            <p class="text-2xl mb-2">💬</p>
+            <p class="font-semibold text-gray-900">Belum ada komunitas tersedia</p>
+            <p class="text-sm mt-1">Komunitas akan segera hadir setelah ditambahkan oleh administrator sekolah.</p>
           </div>
-        </div>
-
-        <!-- Card 3: Musik -->
-        <div onclick="promptLogin('Musik')" 
-             class="group cursor-pointer bg-white rounded-lg border border-gray-200 p-6 shadow-sm hover:shadow-lg hover:border-yellow-400 transition-all duration-200 flex flex-col justify-between relative overflow-hidden">
-          <div class="absolute top-0 left-0 h-1 w-full bg-transparent group-hover:bg-yellow-500 transition-colors"></div>
-          <div>
-            <div class="flex items-center justify-between mb-4">
-              <span class="text-4xl" role="img" aria-label="Musik">🎸</span>
-              <span class="inline-flex items-center text-xs font-medium text-gray-600 bg-gray-100 group-hover:bg-blue-50 group-hover:text-blue-900 px-2.5 py-1 rounded-full transition-colors">
-                👥 185 Anggota
-              </span>
-            </div>
-            <h3 class="text-lg font-bold text-gray-900 group-hover:text-blue-900 transition-colors">
-              Musik
-            </h3>
-            <p class="mt-1 text-sm text-gray-500 line-clamp-1">
-              Bagi playlist Spotify, info latihan band sekolah, dan diskusi instrumen musik.
-            </p>
-          </div>
-          <div class="mt-5 pt-3 border-t border-gray-100 flex items-center justify-between text-xs text-blue-900 font-medium group-hover:translate-x-1 transition-transform">
-            <span>Masuk untuk bergabung</span>
-            <span>→</span>
-          </div>
-        </div>
-
-        <!-- Card 4: Gaming -->
-        <div onclick="promptLogin('Gaming')" 
-             class="group cursor-pointer bg-white rounded-lg border border-gray-200 p-6 shadow-sm hover:shadow-lg hover:border-yellow-400 transition-all duration-200 flex flex-col justify-between relative overflow-hidden">
-          <div class="absolute top-0 left-0 h-1 w-full bg-transparent group-hover:bg-yellow-500 transition-colors"></div>
-          <div>
-            <div class="flex items-center justify-between mb-4">
-              <span class="text-4xl" role="img" aria-label="Gaming">🎮</span>
-              <span class="inline-flex items-center text-xs font-medium text-gray-600 bg-gray-100 group-hover:bg-blue-50 group-hover:text-blue-900 px-2.5 py-1 rounded-full transition-colors">
-                👥 256 Anggota
-              </span>
-            </div>
-            <h3 class="text-lg font-bold text-gray-900 group-hover:text-blue-900 transition-colors">
-              Gaming
-            </h3>
-            <p class="mt-1 text-sm text-gray-500 line-clamp-1">
-              Tips & trik game, mabar santai bareng teman, dan info turnamen esports.
-            </p>
-          </div>
-          <div class="mt-5 pt-3 border-t border-gray-100 flex items-center justify-between text-xs text-blue-900 font-medium group-hover:translate-x-1 transition-transform">
-            <span>Masuk untuk bergabung</span>
-            <span>→</span>
-          </div>
-        </div>
-
-        <!-- Card 5: Teknologi -->
-        <div onclick="promptLogin('Teknologi')" 
-             class="group cursor-pointer bg-white rounded-lg border border-gray-200 p-6 shadow-sm hover:shadow-lg hover:border-yellow-400 transition-all duration-200 flex flex-col justify-between relative overflow-hidden">
-          <div class="absolute top-0 left-0 h-1 w-full bg-transparent group-hover:bg-yellow-500 transition-colors"></div>
-          <div>
-            <div class="flex items-center justify-between mb-4">
-              <span class="text-4xl" role="img" aria-label="Teknologi">💻</span>
-              <span class="inline-flex items-center text-xs font-medium text-gray-600 bg-gray-100 group-hover:bg-blue-50 group-hover:text-blue-900 px-2.5 py-1 rounded-full transition-colors">
-                👥 170 Anggota
-              </span>
-            </div>
-            <h3 class="text-lg font-bold text-gray-900 group-hover:text-blue-900 transition-colors">
-              Teknologi
-            </h3>
-            <p class="mt-1 text-sm text-gray-500 line-clamp-1">
-              Sharing ilmu coding web & mobile, tips hardware, dan gadget produktivitas.
-            </p>
-          </div>
-          <div class="mt-5 pt-3 border-t border-gray-100 flex items-center justify-between text-xs text-blue-900 font-medium group-hover:translate-x-1 transition-transform">
-            <span>Masuk untuk bergabung</span>
-            <span>→</span>
-          </div>
-        </div>
-
-        <!-- Card 6: Olahraga -->
-        <div onclick="promptLogin('Olahraga')" 
-             class="group cursor-pointer bg-white rounded-lg border border-gray-200 p-6 shadow-sm hover:shadow-lg hover:border-yellow-400 transition-all duration-200 flex flex-col justify-between relative overflow-hidden">
-          <div class="absolute top-0 left-0 h-1 w-full bg-transparent group-hover:bg-yellow-500 transition-colors"></div>
-          <div>
-            <div class="flex items-center justify-between mb-4">
-              <span class="text-4xl" role="img" aria-label="Olahraga">🏀</span>
-              <span class="inline-flex items-center text-xs font-medium text-gray-600 bg-gray-100 group-hover:bg-blue-50 group-hover:text-blue-900 px-2.5 py-1 rounded-full transition-colors">
-                👥 135 Anggota
-              </span>
-            </div>
-            <h3 class="text-lg font-bold text-gray-900 group-hover:text-blue-900 transition-colors">
-              Olahraga
-            </h3>
-            <p class="mt-1 text-sm text-gray-500 line-clamp-1">
-              Jadwal sparring futsal & basket, workout harian, dan info kompetisi antarsekolah.
-            </p>
-          </div>
-          <div class="mt-5 pt-3 border-t border-gray-100 flex items-center justify-between text-xs text-blue-900 font-medium group-hover:translate-x-1 transition-transform">
-            <span>Masuk untuk bergabung</span>
-            <span>→</span>
-          </div>
-        </div>
-
-        <!-- Card 7: Info Sekolah (Centered on 3rd row or spans nicely) -->
-        <div onclick="promptLogin('Info Sekolah')" 
-             class="group cursor-pointer bg-white rounded-lg border border-gray-200 p-6 shadow-sm hover:shadow-lg hover:border-yellow-400 transition-all duration-200 flex flex-col justify-between relative overflow-hidden md:col-span-2 lg:col-span-1">
-          <div class="absolute top-0 left-0 h-1 w-full bg-transparent group-hover:bg-yellow-500 transition-colors"></div>
-          <div>
-            <div class="flex items-center justify-between mb-4">
-              <span class="text-4xl" role="img" aria-label="Info Sekolah">📢</span>
-              <span class="inline-flex items-center text-xs font-medium text-blue-900 bg-blue-50 px-2.5 py-1 rounded-full">
-                👥 310 Anggota
-              </span>
-            </div>
-            <h3 class="text-lg font-bold text-gray-900 group-hover:text-blue-900 transition-colors">
-              Info Sekolah
-            </h3>
-            <p class="mt-1 text-sm text-gray-500 line-clamp-1">
-              Pengumuman resmi OSIS, agenda ujian akademik, dan kegiatan ekstrakurikuler.
-            </p>
-          </div>
-          <div class="mt-5 pt-3 border-t border-gray-100 flex items-center justify-between text-xs text-blue-900 font-medium group-hover:translate-x-1 transition-transform">
-            <span>Masuk untuk bergabung</span>
-            <span>→</span>
-          </div>
-        </div>
-
+        @endforelse
       </div>
 
       <!-- Action Note under Grid -->
@@ -520,7 +381,7 @@
       </div>
       <div class="flex items-center gap-6 text-xs text-gray-400">
         <a href="#komunitas" class="hover:text-white transition-colors">Daftar Komunitas</a>
-        <a href="#tentang-panduan" class="hover:text-white transition-colors">Aturan Etika</a>
+        <a href="{{ route('about') }}" class="hover:text-white transition-colors">Tentang &amp; Panduan</a>
         <a href="mailto:admin@forumsiswa.sch.id" class="hover:text-white transition-colors">Kontak Administrator</a>
       </div>
     </div>

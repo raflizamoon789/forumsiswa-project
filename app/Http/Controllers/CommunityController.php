@@ -7,11 +7,35 @@ use Illuminate\Http\Request;
 
 class CommunityController extends Controller
 {
-    // Daftar komunitas publik / kelola komunitas (Admin)
-    public function index()
+    // Daftar komunitas publik / kelola komunitas (Admin) dengan eager loading, sorting & pagination
+    public function index(Request $request)
     {
-        $communities = Community::withCount('members', 'posts')->get();
-        return view('communities.index', compact('communities'));
+        $user = $request->user();
+
+        $sortMap = [
+            'name'    => 'name',
+            'members' => 'members_count',
+            'posts'   => 'posts_count',
+            'newest'  => 'created_at',
+        ];
+        $sortKey = array_key_exists($request->query('sort'), $sortMap)
+            ? $request->query('sort')
+            : 'name';
+        $sortColumn = $sortMap[$sortKey];
+        $dir = in_array($request->query('dir'), ['asc', 'desc'], true)
+            ? $request->query('dir')
+            : 'asc';
+
+        $communities = Community::query()
+            ->withCount(['members', 'posts'])
+            ->when($user, fn ($q) => $q->withExists(['members as joined' => fn ($sub) => $sub->where('users.id', $user->id)]))
+            ->when($request->filled('q'), fn ($q) => $q->where('name', 'like', '%' . $request->input('q') . '%'))
+            ->orderBy($sortColumn, $dir)
+            ->orderBy('id', $dir)
+            ->paginate(12)
+            ->withQueryString();
+
+        return view('communities.index', compact('communities', 'sortKey', 'dir'));
     }
 
     public function create()
@@ -33,15 +57,19 @@ class CommunityController extends Controller
         return redirect()->route('communities.index')->with('success', 'Komunitas berhasil ditambahkan.');
     }
 
-    // Detail komunitas + daftar post di dalamnya
+    // Detail komunitas + daftar post di dalamnya dengan eager loading
     public function show(Community $community, Request $request)
     {
         $community->loadCount(['members', 'posts']);
 
         $tab = $request->query('tab', 'terbaru');
         $query = $community->posts()
-            ->with(['user', 'community', 'likes'])
-            ->withCount(['comments', 'likes']);
+            ->with([
+                'user:id,name,username,role,points',
+                'community:id,name,icon',
+            ])
+            ->withCount(['comments', 'likes'])
+            ->when($request->user(), fn ($q) => $q->withExists(['likes as liked_by_me' => fn ($sub) => $sub->where('user_id', $request->user()->id)]));
 
         if ($tab === 'populer') {
             $query->orderByDesc('likes_count')->orderByDesc('comments_count')->latest();
@@ -58,20 +86,13 @@ class CommunityController extends Controller
         $myCommunities = $user ? $user->communities()->withCount('members')->get() : collect();
         $allCommunities = Community::withCount('members')->get();
 
-        $userPostCount = $user ? $user->posts()->count() : 0;
-        $userLikeCount = $user ? $user->likes()->count() : 0;
-        $userXp = ($userPostCount * 50) + ($userLikeCount * 10) + 250;
-        $userLevel = (int) floor($userXp / 300) + 1;
-
         return view('communities.show', compact(
             'community',
             'posts',
             'isJoined',
             'myCommunities',
             'allCommunities',
-            'tab',
-            'userXp',
-            'userLevel'
+            'tab'
         ));
     }
 

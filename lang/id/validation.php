@@ -1,0 +1,51 @@
+<?php
+
+return [
+    'alpha_dash' => 'Kolom :attribute hanya boleh berisi huruf, angka, strip, dan garis bawah.',
+    'array' => 'Kolom :attribute harus berupa array.',
+    'confirmed' => 'Konfirmasi :attribute tidak cocok.',
+    'current_password' => 'Password saat ini tidak sesuai.',
+    'date' => 'Kolom :attribute bukan tanggal yang valid.',
+    'after_or_equal' => 'Kolom :attribute harus tanggal setelah atau sama dengan :date.',
+    'different' => 'Kolom :attribute dan :other harus berbeda.',
+    'email' => 'Kolom :attribute harus berupa alamat email yang valid.',
+    'exists' => ':attribute yang dipilih tidak valid.',
+    'in' => ':attribute yang dipilih tidak valid.',
+    'integer' => 'Kolom :attribute harus berupa bilangan bulat.',
+    'max' => [
+        'array' => 'Kolom :attribute maksimal memiliki :max item.',
+        'numeric' => 'Kolom :attribute maksimal bernilai :max.',
+        'string' => 'Kolom :attribute maksimal :max karakter.',
+    ],
+    'min' => [
+        'array' => 'Kolom :attribute minimal memiliki :min item.',
+        'numeric' => 'Kolom :attribute minimal bernilai :min.',
+        'string' => 'Kolom :attribute minimal :min karakter.',
+    ],
+    'password' => [
+        'letters' => 'Kolom :attribute harus mengandung minimal satu huruf.',
+        'mixed' => 'Kolom :attribute harus mengandung huruf besar dan kecil.',
+        'numbers' => 'Kolom :attribute harus mengandung minimal satu angka.',
+        'symbols' => 'Kolom :attribute harus mengandung minimal satu simbol.',
+        'uncompromised' => ':attribute yang diberikan pernah bocor. Silakan pilih :attribute lain.',
+    ],
+    'regex' => 'Format kolom :attribute tidak valid.',
+    'required' => 'Kolom :attribute wajib diisi.',
+    'string' => 'Kolom :attribute harus berupa teks.',
+    'unique' => ':attribute sudah terdaftar.',
+
+    'attributes' => [
+        'name' => 'Nama',
+        'nis' => 'NIS',
+        'username' => 'Username',
+        'email' => 'Email',
+        'password' => 'Password',
+        'current_password' => 'Password saat ini',
+        'content' => 'Isi',
+        'reason' => 'Alasan',
+        'role' => 'Role',
+        'communities' => 'Komunitas',
+        'from' => 'Tanggal mulai',
+        'to' => 'Tanggal akhir',
+    ],
+];

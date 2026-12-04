@@ -1,186 +1,10 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="csrf-token" content="{{ csrf_token() }}">
-  <title>Dashboard Siswa - ForumSiswa</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-          },
-          colors: {
-            brand: {
-              navy: '#1E3A8A',
-              navyDark: '#172554',
-              navyLight: '#EFF6FF',
-              yellow: '#F59E0B',
-              yellowHover: '#D97706',
-            }
-          }
-        }
-      }
-    }
-  </script>
-  <style>
-    body {
-      font-family: 'Inter', sans-serif;
-    }
-    [x-cloak] { display: none !important; }
-  </style>
-</head>
-<body class="bg-gray-50 text-gray-800 antialiased min-h-screen flex flex-col">
+@extends('layouts.app')
 
-  <!-- Toast Notification (Flash Message) -->
-  @if(session('success'))
-    <div id="flash-toast" class="fixed bottom-5 right-5 z-50 flex items-center gap-3 bg-emerald-600 text-white px-4 py-3 rounded-lg shadow-lg transition-opacity duration-300">
-      <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
-      </svg>
-      <span class="text-sm font-medium">{{ session('success') }}</span>
-      <button onclick="document.getElementById('flash-toast').remove()" class="text-emerald-200 hover:text-white text-sm ml-2">&times;</button>
-    </div>
-  @endif
+@section('title', 'Dashboard Siswa - ForumSiswa')
 
-  @if(session('error') || $errors->any())
-    <div id="flash-toast-err" class="fixed bottom-5 right-5 z-50 flex items-center gap-3 bg-rose-600 text-white px-4 py-3 rounded-lg shadow-lg transition-opacity duration-300">
-      <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
-      </svg>
-      <span class="text-sm font-medium">{{ session('error') ?? $errors->first() }}</span>
-      <button onclick="document.getElementById('flash-toast-err').remove()" class="text-rose-200 hover:text-white text-sm ml-2">&times;</button>
-    </div>
-  @endif
-
-  <!-- 1. Top Navbar (Sticky) -->
-  <header class="sticky top-0 z-40 bg-white border-b border-gray-200 shadow-sm">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-      
-      <!-- Left: Logo & Search Bar -->
-      <div class="flex items-center gap-8">
-        <a href="{{ route('posts.index') }}" class="flex items-center gap-2.5 group">
-          <div class="w-9 h-9 rounded-lg bg-brand-navy flex items-center justify-center text-white shadow-sm group-hover:bg-brand-navyDark transition">
-            <svg class="w-5 h-5 text-amber-400" fill="currentColor" viewBox="0 0 24 24">
-              <path d="M12 2L1 7l11 5 9-4.09V17h2V7L12 2zM3.45 8.15L12 12.04l8.55-3.89L12 4.15 3.45 8.15zM5 11.23v4.61c0 2.84 3.13 5.16 7 5.16s7-2.32 7-5.16v-4.61l-7 3.18-7-3.18z"/>
-            </svg>
-          </div>
-          <span class="text-xl font-bold text-brand-navy tracking-tight">ForumSiswa</span>
-        </a>
-
-        <!-- Search Input (Desktop) -->
-        <form action="{{ route('posts.index') }}" method="GET" class="hidden md:flex items-center relative w-72 lg:w-96">
-          @if(request('tab'))
-            <input type="hidden" name="tab" value="{{ request('tab') }}">
-          @endif
-          <span class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-gray-400">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
-            </svg>
-          </span>
-          <input type="text" 
-                 name="q" 
-                 value="{{ request('q') }}"
-                 placeholder="Cari diskusi, topik, materi..." 
-                 class="w-full pl-9 pr-4 py-1.5 text-sm bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-navy focus:bg-white transition text-gray-700 placeholder-gray-400">
-          @if(request('q'))
-            <a href="{{ route('posts.index', ['tab' => request('tab')]) }}" class="absolute right-3 text-gray-400 hover:text-gray-600 text-xs font-semibold">&times;</a>
-          @endif
-        </form>
-      </div>
-
-      <!-- Right: Action & Profile Trigger -->
-      <div class="flex items-center gap-4">
-        <!-- + Buat Post Button -->
-        <button onclick="openCreatePostModal()" class="inline-flex items-center gap-1.5 bg-yellow-500 hover:bg-yellow-600 text-brand-navy font-semibold text-sm px-4 py-2 rounded-md shadow-sm transition active:scale-[0.98]">
-          <svg class="w-4 h-4 stroke-[2.5]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"></path>
-          </svg>
-          <span>+ Buat Post</span>
-        </button>
-
-        <!-- Notification Bell -->
-        <button class="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-full transition relative" title="Notifikasi">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path>
-          </svg>
-          <span class="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full ring-2 ring-white"></span>
-        </button>
-
-        <!-- Divider -->
-        <div class="h-6 w-px bg-gray-200"></div>
-
-        <!-- User Profile Dropdown Trigger -->
-        <div class="relative">
-          <button id="user-menu-btn" onclick="toggleUserDropdown()" class="flex items-center gap-2.5 py-1 px-2 rounded-lg hover:bg-gray-100 transition focus:outline-none">
-            <!-- Avatar with User Initial -->
-            <div class="w-8 h-8 rounded-full bg-blue-100 border border-blue-200 flex items-center justify-center font-bold text-brand-navy text-sm shadow-inner uppercase">
-              {{ strtoupper(substr(auth()->user()->username ?? auth()->user()->name ?? 'U', 0, 1)) }}
-            </div>
-            <div class="flex items-center gap-1 text-sm font-medium text-gray-700">
-              <span>{{ auth()->user()->username ?? auth()->user()->name }}</span>
-              <span class="text-xs text-gray-400">▼</span>
-            </div>
-          </button>
-
-          <!-- Dropdown Menu -->
-          <div id="user-dropdown-menu" class="hidden absolute right-0 mt-2 w-56 bg-white border border-gray-200 rounded-xl shadow-lg py-2 z-50 text-sm">
-            <div class="px-4 py-2 border-b border-gray-100">
-              <p class="font-bold text-gray-900 truncate">{{ auth()->user()->name }}</p>
-              <p class="text-xs text-gray-500 truncate">@ {{ auth()->user()->username }} • NIS: {{ auth()->user()->nis }}</p>
-              <span class="inline-flex mt-1 items-center px-2 py-0.5 rounded text-[11px] font-medium bg-blue-50 text-brand-navy border border-blue-200 capitalize">
-                Role: {{ auth()->user()->role }}
-              </span>
-            </div>
-
-            <a href="{{ route('posts.index', ['tab' => 'diskusi_saya']) }}" class="flex items-center gap-2.5 px-4 py-2 text-gray-700 hover:bg-gray-50 transition">
-              <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path></svg>
-              <span>Diskusi Saya</span>
-            </a>
-
-            @if(auth()->user()->isAdmin())
-              <a href="{{ route('communities.create') }}" class="flex items-center gap-2.5 px-4 py-2 text-gray-700 hover:bg-gray-50 transition">
-                <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
-                <span>Kelola Komunitas (Admin)</span>
-              </a>
-              <a href="{{ route('reports.all') }}" class="flex items-center gap-2.5 px-4 py-2 text-gray-700 hover:bg-gray-50 transition">
-                <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-                <span>Semua Laporan (Admin)</span>
-              </a>
-            @endif
-
-            @if(auth()->user()->isModerator() || auth()->user()->isAdmin())
-              <a href="{{ route('reports.index') }}" class="flex items-center gap-2.5 px-4 py-2 text-gray-700 hover:bg-gray-50 transition">
-                <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9"></path></svg>
-                <span>Antrean Laporan (Mod)</span>
-              </a>
-            @endif
-
-            <div class="border-t border-gray-100 my-1"></div>
-
-            <form action="{{ route('logout') }}" method="POST">
-              @csrf
-              <button type="submit" class="w-full flex items-center gap-2.5 px-4 py-2 text-rose-600 hover:bg-rose-50 transition text-left">
-                <svg class="w-4 h-4 text-rose-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
-                <span>Keluar (Logout)</span>
-              </button>
-            </form>
-          </div>
-        </div>
-
-      </div>
-
-    </div>
-  </header>
-
+@section('content')
   <!-- 3-Column Main Layout -->
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full flex-1">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full">
     <div class="flex flex-col lg:flex-row gap-6 items-start">
 
       <!-- 2. Left Sidebar (Menu & Communities - 250px wide) -->
@@ -266,16 +90,7 @@
         </div>
 
         <!-- Student Mini Stats Widget -->
-        <div class="bg-gradient-to-br from-blue-900 to-indigo-900 rounded-lg p-4 text-white shadow-sm">
-          <div class="flex items-center gap-3 mb-2">
-            <span class="text-xl">🏆</span>
-            <div>
-              <p class="text-xs text-blue-200">Poin Keaktifan</p>
-              <p class="text-base font-bold text-amber-300">{{ number_format($userXp) }} XP (Level {{ $userLevel }})</p>
-            </div>
-          </div>
-          <p class="text-[11px] text-blue-100 leading-tight">Buat 1 diskusi lagi hari ini untuk menyelesaikan misi harian!</p>
-        </div>
+        <x-xp-card :user="auth()->user()" />
       </aside>
 
       <!-- 3. Main Center Feed (Flexible width) -->
@@ -408,10 +223,12 @@
               </div>
 
               <!-- Right-aligned Report Button -->
-              <button type="button" onclick="openReportModal('{{ $post->id }}', '{{ addslashes(\Illuminate\Support\Str::limit($post->content, 40)) }}')" class="flex items-center gap-1 text-red-600 hover:text-red-700 hover:bg-red-50 px-2 py-1 rounded text-xs font-medium transition">
-                <span>🚩</span>
-                <span>Report</span>
-              </button>
+              @can('report', $post)
+                <button type="button" onclick="openReportModal('{{ $post->id }}', '{{ addslashes(\Illuminate\Support\Str::limit($post->content, 40)) }}')" class="flex items-center gap-1 text-red-600 hover:text-red-700 hover:bg-red-50 px-2 py-1 rounded text-xs font-medium transition">
+                  <span>🚩</span>
+                  <span>Report</span>
+                </button>
+              @endcan
             </div>
           </article>
         @empty
@@ -498,7 +315,7 @@
         <!-- Footer Meta Links -->
         <div class="px-2 text-[11px] text-gray-400 space-y-1">
           <div class="flex flex-wrap gap-x-2 gap-y-1">
-            <a href="{{ route('home') }}" class="hover:text-gray-600">Tentang</a>
+            <a href="{{ route('about') }}" class="hover:text-gray-600">Tentang</a>
             <span>•</span>
             <a href="#" class="hover:text-gray-600">Privasi</a>
             <span>•</span>
@@ -512,7 +329,7 @@
       </aside>
 
     </div>
-  </main>
+  </div>
 
   <!-- ================= MODALS ================= -->
 
@@ -615,6 +432,11 @@
           </div>
         </div>
 
+        <div class="mt-3 hidden" id="details-container">
+            <label class="block text-sm font-medium text-gray-700">Detail Tambahan (Wajib jika pilih Lainnya)</label>
+            <textarea name="details" rows="3" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm text-sm"></textarea>
+        </div>
+
         <div class="pt-2 flex items-center justify-end gap-3 border-t border-gray-100">
           <button type="button" onclick="closeReportModal()" class="px-4 py-2 text-sm font-semibold text-gray-600 hover:bg-gray-100 rounded-lg transition">
             Batal
@@ -624,26 +446,24 @@
           </button>
         </div>
       </form>
+      <script>
+          document.querySelectorAll('input[name="reason"]').forEach(radio => {
+              radio.addEventListener('change', function() {
+                  const container = document.getElementById('details-container');
+                  if(this.value === 'other' || this.value === 'Lainnya') {
+                      container.classList.remove('hidden');
+                  } else {
+                      container.classList.add('hidden');
+                  }
+              });
+          });
+      </script>
     </div>
   </div>
+@endsection
 
-  <!-- Interactive JavaScript -->
+@push('scripts')
   <script>
-    // User profile dropdown toggle
-    function toggleUserDropdown() {
-      const menu = document.getElementById('user-dropdown-menu');
-      menu.classList.toggle('hidden');
-    }
-
-    // Close dropdown on click outside
-    document.addEventListener('click', function(e) {
-      const btn = document.getElementById('user-menu-btn');
-      const menu = document.getElementById('user-dropdown-menu');
-      if (btn && menu && !btn.contains(e.target) && !menu.contains(e.target)) {
-        menu.classList.add('hidden');
-      }
-    });
-
     // Create post modal handlers
     function openCreatePostModal() {
       document.getElementById('create-post-modal').classList.remove('hidden');
@@ -693,14 +513,5 @@
         prompt('Salin tautan diskusi:', url);
       });
     }
-
-    // Auto dismiss toasts after 4 seconds
-    setTimeout(() => {
-      const toastSuccess = document.getElementById('flash-toast');
-      const toastErr = document.getElementById('flash-toast-err');
-      if (toastSuccess) toastSuccess.remove();
-      if (toastErr) toastErr.remove();
-    }, 4000);
   </script>
-</body>
-</html>
+@endpush

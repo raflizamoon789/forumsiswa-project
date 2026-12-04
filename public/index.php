@@ -5,6 +5,9 @@ use Illuminate\Http\Request;
 
 define('LARAVEL_START', microtime(true));
 
+// Cegah notice E_DEPRECATED pra-bootstrap (mis. PDO::MYSQL_ATTR_SSL_CA di PHP 8.5) bocor ke output HTTP sebelum HandleExceptions aktif
+ini_set('display_errors', '0');
+
 // Determine if the application is in maintenance mode...
 if (file_exists($maintenance = __DIR__.'/../storage/framework/maintenance.php')) {
     require $maintenance;

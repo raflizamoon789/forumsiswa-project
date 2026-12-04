@@ -19,7 +19,7 @@ class RoleMiddlewareTest extends TestCase
     {
         parent::setUp();
 
-        $this->siswa = User::create([
+        $this->siswa = User::forceCreate([
             'name' => 'Siswa Test',
             'nis' => '12209001',
             'username' => 'siswa_test',
@@ -28,7 +28,7 @@ class RoleMiddlewareTest extends TestCase
             'role' => 'siswa',
         ]);
 
-        $this->moderator = User::create([
+        $this->moderator = User::forceCreate([
             'name' => 'Moderator Test',
             'nis' => 'MOD001',
             'username' => 'mod_test',
@@ -37,7 +37,7 @@ class RoleMiddlewareTest extends TestCase
             'role' => 'moderator',
         ]);
 
-        $this->admin = User::create([
+        $this->admin = User::forceCreate([
             'name' => 'Admin Test',
             'nis' => 'ADM001',
             'username' => 'admin_test',
@@ -54,24 +54,24 @@ class RoleMiddlewareTest extends TestCase
         $this->get('/admin/reports')->assertRedirect('/login');
     }
 
-    /** Siswa blocked from moderator and admin routes with 403 */
+    /** Siswa redirected to posts.index with error from moderator and admin routes */
     public function test_siswa_cannot_access_moderator_or_admin_routes(): void
     {
-        $this->actingAs($this->siswa)->get('/moderator/reports')->assertStatus(403);
-        $this->actingAs($this->siswa)->get('/admin/reports')->assertStatus(403);
-        $this->actingAs($this->siswa)->get('/admin/communities/create')->assertStatus(403);
+        $this->actingAs($this->siswa)->get('/moderator/reports')->assertRedirect(route('posts.index'))->assertSessionHas('error');
+        $this->actingAs($this->siswa)->get('/admin/reports')->assertRedirect(route('posts.index'))->assertSessionHas('error');
+        $this->actingAs($this->siswa)->get('/admin/communities/create')->assertRedirect(route('posts.index'))->assertSessionHas('error');
     }
 
-    /** Moderator can access moderator routes, but blocked from admin routes */
+    /** Moderator can access moderator routes, but redirected from admin routes */
     public function test_moderator_can_access_moderator_route_but_not_admin_route(): void
     {
-        // Moderator passes middleware on moderator route (not 403)
+        // Moderator passes middleware on moderator route
         $response = $this->actingAs($this->moderator)->get('/moderator/reports');
-        $this->assertNotEquals(403, $response->status());
+        $response->assertStatus(200);
 
-        // Moderator blocked from admin routes (403)
-        $this->actingAs($this->moderator)->get('/admin/reports')->assertStatus(403);
-        $this->actingAs($this->moderator)->get('/admin/communities/create')->assertStatus(403);
+        // Moderator redirected from admin routes with error
+        $this->actingAs($this->moderator)->get('/admin/reports')->assertRedirect(route('moderator.dashboard'))->assertSessionHas('error');
+        $this->actingAs($this->moderator)->get('/admin/communities/create')->assertRedirect(route('moderator.dashboard'))->assertSessionHas('error');
     }
 
     /** Admin can access both moderator and admin routes */

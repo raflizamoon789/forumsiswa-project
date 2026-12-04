@@ -8,22 +8,21 @@ use Symfony\Component\HttpFoundation\Response;
 
 class RoleMiddleware
 {
-    /**
-     * Handle an incoming request.
-     *
-     * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
-     * @param  string  ...$roles
-     */
-    public function handle(Request $request, Closure $next, ...$roles): Response
+    public function handle(Request $request, Closure $next, string ...$roles): Response
     {
-        // Pastikan pengguna telah terautentikasi (login)
-        if (! $request->user()) {
+        $user = $request->user();
+
+        if (! $user) {
             return redirect()->route('login');
         }
 
-        // Periksa apakah role pengguna termasuk dalam role yang diizinkan untuk route ini
-        if (! in_array($request->user()->role, $roles)) {
-            abort(403, 'Akses tidak diizinkan. Peran akun Anda (' . $request->user()->role . ') tidak memiliki izin untuk mengakses halaman ini.');
+        if (! $user->hasRole(...$roles)) {
+            if ($request->expectsJson()) {
+                abort(403, 'Anda tidak memiliki akses ke halaman ini.');
+            }
+
+            return redirect()->route($user->homeRoute())
+                ->with('error', 'Anda tidak memiliki akses ke halaman ini.');
         }
 
         return $next($request);

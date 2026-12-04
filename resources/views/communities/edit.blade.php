@@ -1,63 +1,9 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-  <meta charset="utf-8"/>
-  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-  <title>Edit Komunitas {{ $community->name }} - ForumSiswa</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com" rel="preconnect"/>
-  <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-          },
-          colors: {
-            brand: {
-              navy: '#1E3A8A',
-              navyDark: '#172554',
-              navyLight: '#EFF6FF',
-              yellow: '#F59E0B',
-              yellowHover: '#D97706',
-            }
-          }
-        }
-      }
-    }
-  </script>
-  <style>
-    body { font-family: 'Inter', sans-serif; }
-  </style>
-</head>
-<body class="bg-gray-50 text-gray-800 antialiased min-h-screen flex flex-col">
+@extends('layouts.app')
 
-  <!-- Top Navbar -->
-  <header class="sticky top-0 z-40 bg-white border-b border-gray-200 shadow-sm">
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-      <div class="flex items-center gap-3">
-        <a class="flex items-center gap-2.5 group" href="{{ route('communities.index') }}">
-          <div class="w-9 h-9 rounded-lg bg-brand-navy flex items-center justify-center text-white shadow-sm">
-            <svg class="w-5 h-5 text-amber-400" fill="currentColor" viewBox="0 0 24 24">
-              <path d="M12 2L1 7l11 5 9-4.09V17h2V7L12 2zM3.45 8.15L12 12.04l8.55-3.89L12 4.15 3.45 8.15zM5 11.23v4.61c0 2.84 3.13 5.16 7 5.16s7-2.32 7-5.16v-4.61l-7 3.18-7-3.18z"></path>
-            </svg>
-          </div>
-          <span class="text-xl font-bold text-brand-navy tracking-tight">ForumSiswa</span>
-        </a>
-      </div>
+@section('title', 'Edit Komunitas ' . $community->name . ' - ForumSiswa')
 
-      <a href="{{ route('communities.index') }}" class="text-sm font-semibold text-gray-500 hover:text-brand-navy flex items-center gap-1">
-        <span class="material-symbols-outlined text-base">arrow_back</span>
-        <span>Kembali ke Daftar Komunitas</span>
-      </a>
-    </div>
-  </header>
-
-  <!-- Main Content Form Container -->
-  <main class="max-w-2xl mx-auto px-4 py-10 w-full flex-1">
+@section('content')
+  <div class="max-w-2xl mx-auto px-4 py-10 w-full">
     
     <div class="mb-6">
       <nav class="flex items-center gap-2 text-xs font-medium text-gray-500 mb-2">
@@ -158,6 +104,5 @@
       </form>
     </div>
 
-  </main>
-</body>
-</html>
+  </div>
+@endsection
